@@ -1,0 +1,89 @@
+<!--
+Starter for a self-contained, mobile-first breach-report attachment.
+Fill {TITLE} {QUERY} {DB_COUNT} {REC_COUNT} and repeat the <details> block per database.
+See osint-lookup-bots → "Deliverable format: HTML, not TXT" for the rules behind each line.
+-->
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
+<title>{TITLE} - {QUERY}</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mut:#8b949e;--acc:#4493f8;--bd:#30363d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;
+-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:9;background:#0d1117f2;backdrop-filter:blur(8px);
+border-bottom:1px solid var(--bd);padding:12px 14px}
+h1{margin:0 0 3px;font-size:15px;font-weight:600}
+.q{color:var(--acc);word-break:break-all;font-weight:600}
+.meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--mut)}
+.tag{background:#1b2230;border:1px solid var(--bd);border-radius:6px;padding:2px 8px}
+#q{width:100%;margin-top:10px;padding:11px 12px;font-size:16px;border-radius:9px;
+border:1px solid var(--bd);background:#0b0f16;color:var(--fg);outline:none}
+#q:focus{border-color:var(--acc)}
+main{padding:12px 10px 0}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;overflow:hidden}
+summary{list-style:none;cursor:pointer;padding:13px 14px;display:flex;align-items:center;gap:9px;
+font-weight:600;font-size:14px;word-break:break-word}
+summary::-webkit-details-marker{display:none}
+summary .n{margin-left:auto;flex:none;font-size:11px;color:var(--mut);background:#0b0f16;
+border:1px solid var(--bd);border-radius:20px;padding:2px 9px}
+.info{padding:0 14px 10px;font-size:12.5px;line-height:1.55;color:var(--mut)}
+.rec{padding:10px 12px;border-top:1px solid #21262d;display:grid;gap:2px}
+.rec:nth-child(odd){background:#12171f}
+.row{display:flex;gap:8px;align-items:flex-start;padding:3px 0;min-width:0}
+.k{flex:0 0 34%;max-width:34%;color:var(--mut);font-size:12px;word-break:break-word}
+.v{flex:1 1 auto;min-width:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+word-break:break-all;color:#cfe3ff;cursor:pointer}
+.v:active{color:#3fb950}
+.hide{display:none!important}
+footer{text-align:center;color:#48505c;font-size:11px;padding:18px 10px 0}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;
+background:#1f6feb;color:#fff;font-size:12.5px;font-weight:600;padding:9px 16px;
+border-radius:20px;transition:.2s;pointer-events:none;z-index:99}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head><body>
+<header>
+<h1>{TITLE}</h1>
+<div class="q">{QUERY}</div>
+<div class="meta">
+<span class="tag">DB: {DB_COUNT}</span>
+<span class="tag">Record: {REC_COUNT}</span>
+<span class="tag" id="cnt">semua</span>
+</div>
+<input id="q" type="search" placeholder="Filter nama, email, NIK..." autocomplete="off" autocapitalize="off" spellcheck="false">
+</header>
+<main>
+<details open><summary><span>{DB_NAME}</span><span class="n">{N} rec</span></summary>
+<div class="info">{INFO_LEAK}</div>
+<div class="rec">
+<div class="row"><span class="k">{FIELD}</span><span class="v" onclick="cp(this)">{VALUE}</span></div>
+</div>
+</details>
+</main>
+<footer>Tap nilai untuk menyalin</footer>
+<div id="toast"></div>
+<script>
+var t,ORIG;function toast(m){var e=document.getElementById('toast');
+e.textContent=m;e.className='on';clearTimeout(t);
+t=setTimeout(function(){e.className='';},1400);}
+function cp(el){var s=el.textContent,ta=document.createElement('textarea');
+ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+ta.select();try{document.execCommand('copy');toast('Disalin');}catch(e){toast('Gagal salin');}
+document.body.removeChild(ta);}
+ORIG=document.getElementById('cnt').textContent;
+document.getElementById('q').addEventListener('input',function(){
+var q=this.value.toLowerCase().trim(),n=0;
+document.querySelectorAll('details').forEach(function(d){
+var hit=0;d.querySelectorAll('.rec').forEach(function(r){
+var m=!q||r.textContent.toLowerCase().indexOf(q)>-1;
+r.classList.toggle('hide',!m);if(m)hit++;});
+if(q){d.open=hit>0;}else{d.open=true;}d.classList.toggle('hide',q&&!hit);if(hit)n+=hit;});
+document.getElementById('cnt').textContent=q?(n+' hasil cocok'):ORIG;});
+</script>
+</body></html>
